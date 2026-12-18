@@ -50,7 +50,8 @@ Windows line endings become `\n`.
 
 ```sh
 mise //days/03:test   # one day's tests
-mise //:test          # every test
+mise //:test          # the CLI and shared-code tests
+mise //...:test       # every test
 ```
 
 Each day's tests run `Part1` and `Part2` on `inputs/basic.txt` and compare the

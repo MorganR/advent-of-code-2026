@@ -6,7 +6,8 @@
 #   mise //:day 3 --input "1 2 3"   run day 3 on text given directly
 #   mise //:day 3 --part 2          run only part 2
 #   mise //days/03:test             run day 3's tests
-#   mise //:test                    run every test
+#   mise //:test                    run the CLI and shared-code tests
+#   mise //...:test                 run every test
 
 monorepo_root = true
 
@@ -37,5 +38,5 @@ go run ./cmd/aoc "$usage_day" \
 '''
 
 [tasks.test]
-description = "Run the tests for every day"
-run = "go test ./..."
+description = "Run the tests for the CLI and shared code (not the days)"
+run = "go test ./cmd/... ./internal/..."
