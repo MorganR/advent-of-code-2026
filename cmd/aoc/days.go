@@ -1,5 +1,3 @@
-// This file registers each day's solution with the CLI.
-
 package main
 
 import (
@@ -18,7 +16,6 @@ import (
 	"github.com/MorganR/advent-of-code-2026/internal/aoc"
 )
 
-// days maps each puzzle number to its solution.
 var days = map[int]aoc.Day{
 	1:  {Part1: day01.Part1, Part2: day01.Part2},
 	2:  {Part1: day02.Part1, Part2: day02.Part2},

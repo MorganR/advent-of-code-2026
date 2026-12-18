@@ -6,8 +6,7 @@ import (
 	"github.com/MorganR/advent-of-code-2026/internal/aoctest"
 )
 
-// Fill in the expected answers for inputs/basic.txt from the puzzle text.
-// Each test skips while its answer is empty.
+// Expected answers for inputs/basic.txt. Tests skip while these are empty.
 const (
 	wantPart1 = ""
 	wantPart2 = ""

@@ -1,9 +1,9 @@
-// Command aoc runs a day's Advent of Code 2026 solution.
+// Command aoc runs a day's solution.
 //
-//	aoc <day> [--part 1|2] [--user | --file PATH | --input TEXT]
+//	go run ./cmd/aoc <day> [--part 1|2] [--user | --file PATH | --input TEXT]
 //
-// Without an input flag it reads days/NN/inputs/basic.txt, the puzzle's public
-// example. --user reads days/NN/inputs/user.txt, your own puzzle input.
+// The default input is days/NN/inputs/basic.txt. --user reads
+// days/NN/inputs/user.txt.
 package main
 
 import (
@@ -35,7 +35,7 @@ type options struct {
 	user  bool
 	file  string
 	input string
-	// inputSet records that --input was given, even as an empty string.
+	// Distinguishes --input "" from no --input.
 	inputSet bool
 }
 
@@ -55,8 +55,8 @@ func parseArgs(args []string, stderr io.Writer) (options, error) {
 		return nil
 	})
 
-	// The flag package stops at the first positional argument, so take the
-	// day number from wherever it is and parse the flags around it.
+	// flag stops at the first positional argument, so allow the day before or
+	// after the flags.
 	var day string
 	rest := args
 	if len(rest) > 0 && !strings.HasPrefix(rest[0], "-") {
@@ -143,19 +143,12 @@ func run(args []string, stdout, stderr io.Writer) error {
 	return nil
 }
 
-// readInput returns the raw input and a description of where it came from.
-func readInput(o options) (string, string, error) {
+func readInput(o options) (input, source string, err error) {
 	if o.inputSet {
 		return o.input, "--input", nil
 	}
 	if o.file != "" {
-		path := o.file
-		// mise runs tasks from the repository root; resolve relative paths
-		// against the directory mise was called from instead.
-		if dir := os.Getenv("AOC_CALLER_DIR"); dir != "" && !filepath.IsAbs(path) {
-			path = filepath.Join(dir, path)
-		}
-		b, err := os.ReadFile(path)
+		b, err := os.ReadFile(o.file)
 		if err != nil {
 			return "", "", err
 		}
@@ -181,8 +174,7 @@ func readInput(o options) (string, string, error) {
 	return string(b), rel, nil
 }
 
-// repoRoot finds the repository root by walking up to the directory that
-// holds go.mod.
+// repoRoot lets the CLI run from any directory in the repository.
 func repoRoot() (string, error) {
 	dir, err := os.Getwd()
 	if err != nil {
