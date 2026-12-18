@@ -32,3 +32,8 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# Puzzle inputs: only each day's public example (basic.txt) is committed.
+# Your own input (user.txt) stays local, as Advent of Code asks.
+days/*/inputs/*
+!days/*/inputs/basic.txt
