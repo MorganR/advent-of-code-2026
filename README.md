@@ -43,6 +43,8 @@ go test ./days/03   # one day
 go test ./...       # everything
 ```
 
+CI runs `go build`, `go vet` and `go test` on every pull request.
+
 Each day's tests compare `Part1` and `Part2` on `inputs/basic.txt` with
 `wantPart1` and `wantPart2` in `solution_test.go`. Tests skip until the example
 input and expected answer are filled in; add `-v` to see skips. Use
