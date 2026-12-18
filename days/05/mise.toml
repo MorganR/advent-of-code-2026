@@ -1,0 +1,3 @@
+[tasks.test]
+description = "Run day 05's tests"
+run = "go test -v ."

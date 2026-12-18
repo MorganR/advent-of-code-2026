@@ -1,0 +1,41 @@
+# Advent of Code 2026 — task runner and tool versions.
+#
+#   mise //:day 3                   run day 3 on days/03/inputs/basic.txt
+#   mise //:day 3 --user            run day 3 on days/03/inputs/user.txt
+#   mise //:day 3 --file in.txt     run day 3 on a file of your choice
+#   mise //:day 3 --input "1 2 3"   run day 3 on text given directly
+#   mise //:day 3 --part 2          run only part 2
+#   mise //days/03:test             run day 3's tests
+#   mise //:test                    run every test
+
+monorepo_root = true
+
+[monorepo]
+config_roots = ["days/*"]
+
+[tools]
+go = "1.27"
+
+[tasks.day]
+description = "Run a day's solution (input defaults to inputs/basic.txt)"
+quiet = true
+usage = '''
+arg "<day>" help="Puzzle number, 1-12"
+flag "-p --part <part>" help="Run only this part (1 or 2)"
+flag "-u --user" help="Use your own input, days/NN/inputs/user.txt"
+flag "-f --file <file>" help="Read the input from this file"
+flag "-i --input <input>" help="Use this text as the input"
+'''
+# Lets the CLI resolve a relative --file against the directory mise was run from.
+env = { AOC_CALLER_DIR = "{{cwd}}" }
+run = '''
+go run ./cmd/aoc "$usage_day" \
+  ${usage_part:+--part "$usage_part"} \
+  ${usage_user:+--user} \
+  ${usage_file:+--file "$usage_file"} \
+  ${usage_input:+--input "$usage_input"}
+'''
+
+[tasks.test]
+description = "Run the tests for every day"
+run = "go test ./..."
