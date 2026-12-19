@@ -9,7 +9,6 @@ import (
 // Expected answers for inputs/basic.txt. Tests skip while these are empty.
 const (
 	wantPart1 = "16"
-	wantPart2 = ""
 )
 
 func TestPart1(t *testing.T) {
@@ -20,5 +19,8 @@ func TestPart1(t *testing.T) {
 }
 
 func TestPart2(t *testing.T) {
-	aoctest.CheckBasic(t, Part2, wantPart2)
+	aoctest.Check(t, Part2, "rybryb", "32")
+	aoctest.Check(t, Part2, "vrvvbg", "33")
+	aoctest.Check(t, Part2, "groovyyoyo", "55")
+	aoctest.Check(t, Part2, "roygbvroygbvroygbv", "103")
 }
