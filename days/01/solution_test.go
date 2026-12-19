@@ -9,7 +9,7 @@ import (
 // Expected answers for inputs/basic.txt. Tests skip while these are empty.
 const (
 	wantPart1 = "186276"
-	wantPart2 = ""
+	wantPart2 = "193050"
 )
 
 func TestPart1(t *testing.T) {
