@@ -8,7 +8,7 @@ import (
 
 // Expected answers for inputs/basic.txt. Tests skip while these are empty.
 const (
-	wantPart1 = ""
+	wantPart1 = "186276"
 	wantPart2 = ""
 )
 
