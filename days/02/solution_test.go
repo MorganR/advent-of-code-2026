@@ -12,19 +12,29 @@ const (
 )
 
 func TestPart1(t *testing.T) {
-	aoctest.CheckAll(t, Part1, []aoctest.Case{
-		{Name: "basic", Input: aoctest.BasicInput(t), Want: wantPart1},
-		{Input: "roygbv", Want: "11"},
-		{Input: "vbgyor", Want: "30"},
-		{Input: "vvvvvv", Want: "35"},
+	t.Run("basic", func(t *testing.T) {
+		aoctest.CheckBasic(t, Part1, wantPart1)
 	})
+	for _, tc := range []struct{ input, want string }{
+		{"roygbv", "11"},
+		{"vbgyor", "30"},
+		{"vvvvvv", "35"},
+	} {
+		t.Run(tc.input, func(t *testing.T) {
+			aoctest.Check(t, Part1, tc.input, tc.want)
+		})
+	}
 }
 
 func TestPart2(t *testing.T) {
-	aoctest.CheckAll(t, Part2, []aoctest.Case{
-		{Input: "rybryb", Want: "32"},
-		{Input: "vrvvbg", Want: "33"},
-		{Input: "groovyyoyo", Want: "55"},
-		{Input: "roygbvroygbvroygbv", Want: "103"},
-	})
+	for _, tc := range []struct{ input, want string }{
+		{"rybryb", "32"},
+		{"vrvvbg", "33"},
+		{"groovyyoyo", "55"},
+		{"roygbvroygbvroygbv", "103"},
+	} {
+		t.Run(tc.input, func(t *testing.T) {
+			aoctest.Check(t, Part2, tc.input, tc.want)
+		})
+	}
 }
