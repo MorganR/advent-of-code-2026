@@ -10,57 +10,57 @@ type idFreq struct {
 	id, freq int
 }
 
-func find_id_freq(ids string) (map[int]int, error) {
-	id_freq := make(map[int]int)
+func findIDFreq(ids string) (map[int]int, error) {
+	idFreqs := make(map[int]int)
 
-	for id_str := range strings.SplitSeq(ids, "\n") {
-		id, err := strconv.Atoi(id_str)
+	for idStr := range strings.SplitSeq(ids, "\n") {
+		id, err := strconv.Atoi(idStr)
 		if err != nil {
 			return nil, err
 		}
 
-		if count, ok := id_freq[id]; ok {
-			id_freq[id] = count + 1
+		if count, ok := idFreqs[id]; ok {
+			idFreqs[id] = count + 1
 		} else {
-			id_freq[id] = 1
+			idFreqs[id] = 1
 		}
 	}
 
-	return id_freq, nil
+	return idFreqs, nil
 }
 
-func end_k_ids(id_freq map[int]int, cmp func(int, int) bool) []idFreq {
+func endKIDs(idFreqs map[int]int, cmp func(int, int) bool) []idFreq {
 	ends := make([]idFreq, 3)
 	for i := range ends {
 		ends[i].freq = -1
 	}
 
-	for id, freq := range id_freq {
-		this_k := -1
-		for end_k := 2; end_k >= 0; end_k-- {
-			if ends[end_k].freq == -1 || cmp(freq, ends[end_k].freq) {
-				this_k = end_k
+	for id, freq := range idFreqs {
+		thisK := -1
+		for endK := 2; endK >= 0; endK-- {
+			if ends[endK].freq == -1 || cmp(freq, ends[endK].freq) {
+				thisK = endK
 			} else {
 				break
 			}
 		}
-		if this_k >= 0 {
-			for k := 2; k > this_k; k-- {
+		if thisK >= 0 {
+			for k := 2; k > thisK; k-- {
 				ends[k] = ends[k-1]
 			}
-			ends[this_k] = idFreq{id, freq}
+			ends[thisK] = idFreq{id, freq}
 		}
 	}
 	return ends
 }
 
 func Part1(input string) (any, error) {
-	id_freq, err := find_id_freq(input)
+	idFreqs, err := findIDFreq(input)
 	if err != nil {
 		return nil, err
 	}
 
-	tops := end_k_ids(id_freq, func(a, b int) bool { return a > b })
+	tops := endKIDs(idFreqs, func(a, b int) bool { return a > b })
 
 	product := tops[0].id * tops[1].id * tops[2].id
 
@@ -68,12 +68,12 @@ func Part1(input string) (any, error) {
 }
 
 func Part2(input string) (any, error) {
-	id_freq, err := find_id_freq(input)
+	idFreqs, err := findIDFreq(input)
 	if err != nil {
 		return nil, err
 	}
 
-	bottoms := end_k_ids(id_freq, func(a, b int) bool { return a < b })
+	bottoms := endKIDs(idFreqs, func(a, b int) bool { return a < b })
 
 	product := bottoms[0].id * bottoms[1].id * bottoms[2].id
 
