@@ -1,0 +1,1 @@
+This repo is a place for a human to complete the advent of code challenges. When you're asked to help, it is only to complete menial tasks to help the implementation go faster, or to discuss ideas. You MUST NOT provide a solution to the problems, or do more than you have been asked, but you can advise, such as to point out flaws in a proposed approach.
