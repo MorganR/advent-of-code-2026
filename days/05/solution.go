@@ -8,8 +8,6 @@ import (
 	"strconv"
 	"strings"
 	"unicode"
-
-	"github.com/MorganR/advent-of-code-2026/internal/aoc"
 )
 
 type button interface {
@@ -144,57 +142,70 @@ func parseButtons(input string) ([]button, error) {
 type Solver func(input string) (any, error)
 
 type microwave struct {
-	value    int
-	buttons  []button
-	previous []int
+	value   int
+	buttons []button
 }
 
-func newMicrowave(buttons []button, historyLength int) microwave {
+func newMicrowave(buttons []button) microwave {
 	return microwave{
 		0,
 		buttons,
-		make([]int, 0, historyLength),
 	}
 }
 
 // Press button at index n and return the new value.
-func (m *microwave) press(n int) int {
-	m.previous = append(m.previous, m.value)
-	m.value = m.buttons[n].Press(m.value)
-	return m.value
+func (m *microwave) press(n int) (int, error) {
+	v := m.buttons[n].Press(m.value)
+	if v > 9999 {
+		return -1, errors.New("exceeds max digits")
+	}
+
+	m.value = v
+	return v, nil
 }
 
-// Undo the last button press, and return the new value.
-func (m *microwave) undo() (int, error) {
-	lastIx := len(m.previous) - 1
-	if lastIx < 0 {
-		return -1, errors.New("nothing to undo")
-	}
-	p := m.previous[lastIx]
-	m.previous = m.previous[0:lastIx]
-	m.value = p
-	return p, nil
+func (m *microwave) setValue(v int) {
+	m.value = v
 }
 
 func (m *microwave) numButtons() int {
 	return len(m.buttons)
 }
 
-func findUniqueValues(m *microwave, seen map[int]int, numPresses int) {
-	seen[m.value] = numPresses
-	if numPresses == 0 {
-		return
+type bfsState struct {
+	value, numPresses, nextPress int
+}
+
+func findUniqueValues(m *microwave, seen map[int]int, maxPresses *int) {
+	seen[m.value] = 0
+	bfsQueue := make([]bfsState, 0, 32)
+	for i := 0; i < m.numButtons(); i++ {
+		bfsQueue = append(bfsQueue, bfsState{m.value, 0, i})
 	}
 
-	for i := 0; i < m.numButtons(); i++ {
-		v := m.press(i)
-		if seenPresses, ok := seen[v]; ok && seenPresses > numPresses {
-			m.undo()
+	for len(bfsQueue) != 0 {
+		s := bfsQueue[0]
+		bfsQueue = bfsQueue[1:len(bfsQueue)]
+
+		m.setValue(s.value)
+		v, err := m.press(s.nextPress)
+		if err != nil {
+			continue
+		}
+		numPresses := s.numPresses + 1
+		if seenPresses, ok := seen[v]; ok && seenPresses <= numPresses {
 			continue
 		}
 
-		findUniqueValues(m, seen, numPresses-1)
-		m.undo()
+		// This value was new, so store it and keep searching this way.
+		seen[v] = numPresses
+
+		if maxPresses != nil && numPresses == *maxPresses {
+			continue
+		}
+		for i := 0; i < m.numButtons(); i++ {
+			bfsQueue = append(bfsQueue, bfsState{m.value, numPresses, i})
+		}
 	}
 }
 
@@ -203,10 +214,11 @@ func Part1(input string) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	m := newMicrowave(buttons, 3)
+	m := newMicrowave(buttons)
 
 	seen := make(map[int]int)
-	findUniqueValues(&m, seen, 3)
+	maxPresses := 3
+	findUniqueValues(&m, seen, &maxPresses)
 
 	total := 0
 	for v := range maps.Keys(seen) {
@@ -216,5 +228,25 @@ func Part1(input string) (any, error) {
 }
 
 func Part2(input string) (any, error) {
-	return nil, aoc.ErrNotImplemented
+	buttons, err := parseButtons(input)
+	if err != nil {
+		return nil, err
+	}
+	allowedPresses := 12
+	m := newMicrowave(buttons)
+
+	seen := make(map[int]int)
+	findUniqueValues(&m, seen, nil)
+	maxPresses := 0
+	for _, v := range seen {
+		p := allowedPresses - v
+		maxPresses = max(maxPresses, p)
+	}
+	println(fmt.Sprintf("longest chain required %v button presses", maxPresses))
+
+	total := 0
+	for v := range maps.Keys(seen) {
+		total += v
+	}
+	return total, nil
 }
