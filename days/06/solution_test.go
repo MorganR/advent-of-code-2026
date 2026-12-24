@@ -12,17 +12,21 @@ import (
 // Expected answers for inputs/basic.txt. Tests skip while these are empty.
 const (
 	wantPart1 = "6"
-	wantPart2 = ""
 )
 
-//  1-- 2-- 3-- 4-- 5
-//  |   |   |   |   |
-//  6-- 7-- 8-- 9--10
-//  |   |   |   |   |
+//	1-- 2-- 3-- 4-- 5
+//	|   |   |   |   |
+//	6-- 7-- 8-- 9--10
+//	|   |   |   |   |
+//
 // 11--12--13--14--15
-//  |   |   |   |   |
+//
+//	|   |   |   |   |
+//
 // 16--17--18--19--20
-//  |   |   |   |   |
+//
+//	|   |   |   |   |
+//
 // 21--22--23--24--25
 const grid5x5Ordered = `1-2,6
 2-3,7
@@ -50,13 +54,17 @@ const grid5x5Ordered = `1-2,6
 24-25`
 
 // 14-- 3--22-- 9--17
-//  |   |   |   |   |
-//  8--25--11-- 1--20
-//  |   |   |   |   |
+//
+//	|   |   |   |   |
+//	8--25--11-- 1--20
+//	|   |   |   |   |
+//
 // 19-- 6-- 4--15--12
-//  |   |   |   |   |
-//  2--23--10--18-- 7
-//  |   |   |   |   |
+//
+//	|   |   |   |   |
+//	2--23--10--18-- 7
+//	|   |   |   |   |
+//
 // 16-- 5--21--13--24
 const grid5x5Scrambled = `10-18,21
 14-3,8
@@ -204,8 +212,31 @@ func TestPart1(t *testing.T) {
 	aoctest.Check(t, Part1, grid5x5Scrambled, "4")
 }
 
-func TestPart2(t *testing.T) {
-	aoctest.CheckBasic(t, Part2, wantPart2)
+func TestFindCoordinates(t *testing.T) {
+	input := `7-8
+6-9,8
+1-4,6
+5-7,6,2
+9-2,4
+3-1
+8-3`
+	ls, err := parseLights(input)
+	if err != nil {
+		t.Fatal("could not parse lights: ", err)
+	}
+
+	got, err := ls.findCoordinates(7, []Coord{
+		{11, 20},
+		{10, 22},
+		{12, 20},
+	})
+	if err != nil {
+		t.Fatal("err: ", err)
+	}
+	want := Coord{12, 22}
+	if got != want {
+		t.Fatalf("got %v, want %v", got, want)
+	}
 }
 
 func readUserInput(tb testing.TB) string {
