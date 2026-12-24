@@ -1,9 +1,11 @@
 package day06
 
 import (
+	"os"
 	"slices"
 	"testing"
 
+	"github.com/MorganR/advent-of-code-2026/internal/aoc"
 	"github.com/MorganR/advent-of-code-2026/internal/aoctest"
 )
 
@@ -204,4 +206,35 @@ func TestPart1(t *testing.T) {
 
 func TestPart2(t *testing.T) {
 	aoctest.CheckBasic(t, Part2, wantPart2)
+}
+
+func readUserInput(tb testing.TB) string {
+	tb.Helper()
+	b, err := os.ReadFile("inputs/user.txt")
+	if err != nil {
+		tb.Skipf("no inputs/user.txt: %v", err)
+	}
+	return aoc.Normalize(string(b))
+}
+
+func BenchmarkFindMiddle(b *testing.B) {
+	input := readUserInput(b)
+	ls, err := parseLights(input)
+	if err != nil {
+		b.Fatalf("parseLights: %v", err)
+	}
+
+	for b.Loop() {
+		_ = ls.findMiddle()
+	}
+}
+
+func BenchmarkPart1(b *testing.B) {
+	input := readUserInput(b)
+
+	for b.Loop() {
+		if _, err := Part1(input); err != nil {
+			b.Fatal(err)
+		}
+	}
 }

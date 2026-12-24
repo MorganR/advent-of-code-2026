@@ -4,10 +4,10 @@ package day06
 import (
 	"errors"
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 	"sync"
-	"sync/atomic"
 
 	"github.com/MorganR/advent-of-code-2026/internal/aoc"
 )
@@ -67,11 +67,7 @@ type bfsState struct {
 	dist int32
 }
 
-type dists struct {
-	minDist, maxDist atomic.Int32
-}
-
-func (ls *lights) computeDistance(distById []dists, start id) {
+func (ls *lights) computeDistance(distById []int32, start id, maxDistance int32) {
 	bfsQueue := make([]bfsState, 0, 16)
 	bfsQueue = append(bfsQueue, bfsState{start, 0})
 	seen := make(map[id]struct{})
@@ -80,63 +76,73 @@ func (ls *lights) computeDistance(distById []dists, start id) {
 		s := bfsQueue[0]
 		bfsQueue = bfsQueue[1:len(bfsQueue)]
 
-		dists := &distById[s.id]
-		for {
-			pMin := dists.minDist.Load()
-			if pMin <= s.dist {
-				break
-			}
-
-			if dists.minDist.CompareAndSwap(pMin, s.dist) {
-				break
-			}
-		}
-
-		for {
-			pMax := dists.maxDist.Load()
-			if pMax >= s.dist {
-				break
-			}
-
-			if dists.maxDist.CompareAndSwap(pMax, s.dist) {
-				break
-			}
-		}
+		distById[s.id] = s.dist
 
 		// Else keep searching the neighbours.
+		nDist := s.dist + 1
+		if nDist > maxDistance {
+			continue
+		}
 		for _, nId := range ls.byId[s.id].neighbourIds {
 			if _, ok := seen[nId]; ok {
 				continue
 			}
 			seen[nId] = struct{}{}
-			bfsQueue = append(bfsQueue, bfsState{nId, s.dist + 1})
+			bfsQueue = append(bfsQueue, bfsState{nId, nDist})
 		}
 	}
 }
 
 func (ls *lights) findMiddle() int {
-	distById := make([]dists, ls.numLights())
-	maxDist := int32(ls.numLights() + 1)
-	minDist := int32(0)
-	for i := 0; i < ls.numLights(); i++ {
-		distById[i].maxDist.Store(minDist)
-		distById[i].minDist.Store(maxDist)
+	side := int32(math.Round(math.Sqrt(float64(ls.numLights()))))
+	width, height := side, side
+	maxDistance := width/2 + height/2
+
+	distsByCorner := make([][]int32, len(ls.cornerIds))
+	for i := range distsByCorner {
+		cornerDists := make([]int32, ls.numLights())
+		for j := range cornerDists {
+			cornerDists[j] = -1
+		}
+		distsByCorner[i] = cornerDists
 	}
 
 	// Compute the distance from each corner
 	wg := sync.WaitGroup{}
-	for _, cId := range ls.cornerIds {
+	for i, cId := range ls.cornerIds {
+		cornerDists := distsByCorner[i]
 		cId2 := cId
-		wg.Go(func() { ls.computeDistance(distById, cId2) })
+		wg.Go(func() { ls.computeDistance(cornerDists, cId2, maxDistance) })
 	}
 	wg.Wait()
 
 	// The middle is the light with the same distance from each corner.
 	middleId := id(0)
 	middleDistDiff := int32(ls.numLights())
-	for ix := range distById {
-		d := &distById[ix]
-		distDiff := d.maxDist.Load() - d.minDist.Load()
+	for ix := range ls.numLights() {
+		minD := distsByCorner[0][ix]
+		if minD < 0 {
+			continue
+		}
+		maxD := minD
+		reachedAll := true
+		for _, d := range distsByCorner[1:] {
+			v := d[ix]
+			if v < 0 {
+				reachedAll = false
+				break
+			}
+			if v < minD {
+				minD = v
+			}
+			if v > maxD {
+				maxD = v
+			}
+		}
+		if !reachedAll {
+			continue
+		}
+		distDiff := maxD - minD
 		if distDiff < middleDistDiff {
 			middleDistDiff = distDiff
 			middleId = id(ix)
